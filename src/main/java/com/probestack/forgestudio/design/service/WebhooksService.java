@@ -132,7 +132,10 @@ public class WebhooksService {
                             .recordCount(entities.size())
                             .durationMs(businessDurationMs(businessStartedAt))
                             .build());
-            return ResponseEntity.ok(entities.isEmpty() ? emptyResponse(CreateWebhookRequest.class) : entities.get(0));
+            List<Webhook> responses = entities.stream().map(this::mapToWebhook).toList();
+            ListWebhooks200Response response = new ListWebhooks200Response();
+            response.setData(responses);
+            return ResponseEntity.ok(response);
         } catch (RuntimeException exception) {
             businessOperationLogger.record(BusinessOperationEvent.builder()
                             .operation("listWebhooks")
