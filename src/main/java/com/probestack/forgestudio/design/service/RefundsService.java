@@ -131,7 +131,10 @@ public class RefundsService {
                             .recordCount(entities.size())
                             .durationMs(businessDurationMs(businessStartedAt))
                             .build());
-            return ResponseEntity.ok(entities.isEmpty() ? emptyResponse(CreateRefundRequest.class) : entities.get(0));
+            List<Refund> responses = entities.stream().map(this::mapToRefund).toList();
+            ListRefunds200Response response = new ListRefunds200Response();
+            response.setData(responses);
+            return ResponseEntity.ok(response);
         } catch (RuntimeException exception) {
             businessOperationLogger.record(BusinessOperationEvent.builder()
                             .operation("listRefunds")

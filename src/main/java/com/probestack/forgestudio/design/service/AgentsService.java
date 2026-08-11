@@ -131,7 +131,10 @@ public class AgentsService {
                             .recordCount(entities.size())
                             .durationMs(businessDurationMs(businessStartedAt))
                             .build());
-            return ResponseEntity.ok(entities.isEmpty() ? emptyResponse(UpdateAgentRequest.class) : entities.get(0));
+            List<Agent> responses = entities.stream().map(this::mapToAgent).toList();
+            ListAgents200Response response = new ListAgents200Response();
+            response.setData(responses);
+            return ResponseEntity.ok(response);
         } catch (RuntimeException exception) {
             businessOperationLogger.record(BusinessOperationEvent.builder()
                             .operation("listAgents")
