@@ -172,7 +172,10 @@ public class PaymentMethodsService {
                             .recordCount(entities.size())
                             .durationMs(businessDurationMs(businessStartedAt))
                             .build());
-            return ResponseEntity.ok(entities.isEmpty() ? emptyResponse(CreatePaymentMethodRequest.class) : entities.get(0));
+            List<PaymentMethod> responses = entities.stream().map(this::mapToPaymentMethod).toList();
+            ListPaymentMethods200Response response = new ListPaymentMethods200Response();
+            response.setData(responses);
+            return ResponseEntity.ok(response);
         } catch (RuntimeException exception) {
             businessOperationLogger.record(BusinessOperationEvent.builder()
                             .operation("listPaymentMethods")
